@@ -2,7 +2,7 @@
 
 Every screen of Mango talks to the server through `/api`, and scripts can use the same routes.
 
-**Signing in from a script.** In Settings › Account, make an app password "For scripts (API)", and send it as `Authorization: Bearer <token>`. The token can do whatever the account can. Revoking it takes effect at once. A wrong token makes its sender wait, as a wrong password does; a right one opens even while its address waits. Plain app passwords open only the reading-app catalog (`/opds`) and reading sync (`/opds/kosync`).
+**Signing in from a script.** In Settings › Account, make an app password "For scripts (API)", and send it as `Authorization: Bearer <token>`. The token can do whatever the account can; one made "Read only" as well gets what `GET` (and `HEAD`) gets, and 403 `read_only` from anything else, so a reading app or a dashboard can hold it without being able to change anything. Revoking it takes effect at once. A wrong token makes its sender wait, as a wrong password does; a right one opens even while its address waits. Plain app passwords open only the reading-app catalog (`/opds`) and reading sync (`/opds/kosync`).
 
 **Shape.** Bodies are JSON unless a route says otherwise. Changes are `POST`, `PUT` or `DELETE`. A failure answers `{"error": {"code", "message"}}` with an HTTP status that fits. Ids are numbers, except source ids, which are 64-bit and travel as strings. Times are seconds since 1970 unless a field says otherwise. Field names are camelCase.
 
@@ -30,7 +30,7 @@ For tools, [`openapi.yaml`](openapi.yaml) describes the same routes in OpenAPI 3
 | `DELETE /api/auth/two-step` | Turns it off |
 | `POST /api/auth/two-step/codes` | New one-time recovery codes |
 | `GET /api/auth/apps` | App passwords and API tokens |
-| `POST /api/auth/apps` | Makes one: `{name, api}`; the answer carries it, this once |
+| `POST /api/auth/apps` | Makes one: `{name, api, readOnly}`; the answer carries it, this once |
 | `DELETE /api/auth/apps/{id}` | Revokes one |
 | `GET /api/auth/devices` | Browsers signed in to this account |
 | `DELETE /api/auth/devices/{id}` | Signs one of them out |

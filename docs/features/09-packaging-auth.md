@@ -258,3 +258,10 @@ Checked by unit tests (`two_step` covers tokens, `callers_are_told_apart_by_netw
 - `mango newer` prints the newest release and its page when it is newer than the running one, from the release list Mango already keeps (Settings › About); nothing otherwise, and nothing with no database. It opens the database read-only.
 - The desktop shell asks it once Mango is up and every six hours, and on a newer release puts "Mango 1.x.y is out" at the top of the tray menu, which opens the release page, and in the icon's tooltip. Only `https` pages are opened.
 - Checked: `mango newer` on Linux in the container and on Windows, with and without a newer release. The shell was built for Windows and passed clippy; its tray was not run by hand.
+
+## Read-only API tokens (2026-12-14)
+
+- An API token can be made **Read only** (Settings › Account, under "For scripts (API)"; `POST /api/auth/apps` with `readOnly: true`, which without `api` is refused). It gets what the account gets from `GET` and `HEAD`, and 403 `read_only` from `POST`, `PUT` and `DELETE`, so a reading app, a dashboard or a monitoring tool can hold one without being able to change anything. The rule goes by the method, in `auth::require`, so a route added later is covered without being listed.
+- Such a token is no app password for `/opds` and `/opds/kosync`: KOReader's sync writes with one.
+- The list of app passwords says which tokens only read (`readOnly`). Migration 018.
+- Checked by a unit test (`a_read_only_token_reads_and_changes_nothing`) and on Linux against a running Mango: the token reads the library and is refused saving progress and making a category, while a full token still does both.

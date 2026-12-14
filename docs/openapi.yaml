@@ -22,8 +22,10 @@ info:
 
     Signing in: a browser holds the session cookie that `POST /api/auth/login` sets. A
     script sends an API token, made in Settings › Account as an app password "For
-    scripts (API)", as `Authorization: Bearer <token>`. Plain app passwords open only
-    `/opds` and `/opds/kosync`, which are not part of this file.
+    scripts (API)", as `Authorization: Bearer <token>`. A token made "Read only" too gets
+    what the account would get from `GET` (and `HEAD`), and 403 `read_only` from anything
+    else. Plain app passwords open only `/opds` and `/opds/kosync`, which are not part of
+    this file.
 
     Each operation's `operationId` names the method a generated client gets for it, so it
     stays as it is, like the route itself.
@@ -149,7 +151,7 @@ paths:
         default: { $ref: "#/components/responses/Error" }
     post:
       operationId: addApp
-      summary: "Makes one: {name, api}; the answer carries it, this once"
+      summary: "Makes one: {name, api, readOnly}; the answer carries it, this once"
       requestBody: { $ref: "#/components/requestBodies/Typed" }
       responses:
         "200":
@@ -1649,7 +1651,7 @@ components:
     token:
       type: http
       scheme: bearer
-      description: "An API token: an app password made \"For scripts (API)\". It can do whatever the account can."
+      description: "An API token: an app password made \"For scripts (API)\". It can do whatever the account can; one made \"Read only\" gets 403 `read_only` from anything but `GET` and `HEAD`."
   parameters:
     id:
       name: id
@@ -1732,6 +1734,7 @@ components:
             properties:
               name: { type: string, default: "" }
               api: { type: boolean, default: false, description: "For a new app password: an API token, which opens /api too" }
+              readOnly: { type: boolean, default: false, description: "For a new API token: one that only reads. Without `api` it is refused (400)." }
               code: { type: string, default: "" }
               password: { type: string, default: "" }
     Ids:
@@ -1950,11 +1953,12 @@ components:
         uri: { type: string, description: "An otpauth:// link, for a QR code" }
     AppPassword:
       type: object
-      required: [id, name, api, createdAt, usedAt]
+      required: [id, name, api, readOnly, createdAt, usedAt]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
         api: { type: boolean, description: "An API token: it opens /api too, sent as `Authorization: Bearer`" }
+        readOnly: { type: boolean, description: "An API token that only reads: anything but `GET` and `HEAD` answers 403 `read_only`" }
         createdAt: { type: integer }
         usedAt: { type: [integer, "null"] }
         password: { type: string, description: "Only in the answer that makes it" }

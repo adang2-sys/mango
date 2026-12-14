@@ -301,7 +301,7 @@
   // ---------- two-factor authentication and app passwords ----------
 
   type TwoStep = { on: boolean; codesLeft: number };
-  type AppPassword = { id: number; name: string; api: boolean; createdAt: number; usedAt: number | null; password?: string };
+  type AppPassword = { id: number; name: string; api: boolean; readOnly: boolean; createdAt: number; usedAt: number | null; password?: string };
 
   let twoStep = $state<TwoStep | null>(null);
   /** The authenticator being set up: its key, its link, and the link as a picture to scan. */
@@ -316,6 +316,8 @@
   let appName = $state('');
   /** The next app password is an API token, for scripts calling /api. */
   let appApi = $state(false);
+  /** And that token only reads: anything but GET answers 403. */
+  let appReadOnly = $state(false);
   /** The app password just made, with the password, shown this once. */
   let madeApp = $state<AppPassword | null>(null);
   let appsError = $state<string | null>(null);
@@ -411,9 +413,10 @@
   function addApp(event: SubmitEvent) {
     event.preventDefault();
     withApps(async () => {
-      madeApp = await send<AppPassword>('POST', '/auth/apps', { name: appName, api: appApi });
+      madeApp = await send<AppPassword>('POST', '/auth/apps', { name: appName, api: appApi, readOnly: appApi && appReadOnly });
       appName = '';
       appApi = false;
+      appReadOnly = false;
     });
   }
 
@@ -2035,7 +2038,7 @@
                 <div class="what">
                   <strong>The {madeApp.api ? 'token' : 'password'} for {madeApp.name}</strong>
                   <span>
-                    {madeApp.api ? 'Send it as Authorization: Bearer with each call to /api.' : 'Type it into the app now.'} Mango shows it only this once.
+                    {madeApp.api ? `Send it as Authorization: Bearer with each call to /api.${madeApp.readOnly ? ' It only reads.' : ''}` : 'Type it into the app now.'} Mango shows it only this once.
                   </span>
                 </div>
                 <Secret values={[madeApp.password]} label="The password for {madeApp.name}" />
@@ -2045,7 +2048,7 @@
               <ul class="rows">
                 {#each apps as app (app.id)}
                   <li>
-                    <span class="main"><strong>{app.name}{app.api ? ' · API token' : ''}</strong><span>Made {ago(app.createdAt)} · {app.usedAt ? `last used ${ago(app.usedAt)}` : 'not used yet'}</span></span>
+                    <span class="main"><strong>{app.name}{app.api ? (app.readOnly ? ' · API token, read only' : ' · API token') : ''}</strong><span>Made {ago(app.createdAt)} · {app.usedAt ? `last used ${ago(app.usedAt)}` : 'not used yet'}</span></span>
                     <span class="tools"><button class="btn" onclick={() => removeApp(app.id)} title="The app that uses this password can no longer sign in">Revoke</button></span>
                   </li>
                 {/each}
@@ -2059,6 +2062,11 @@
               <button class="btn" type="button" aria-pressed={appApi} onclick={() => (appApi = !appApi)} title="A script sends it as Authorization: Bearer, and may do all this account can">
                 {#if appApi}<Icon name="check" size={18} stroke={3} />{/if}For scripts (API)
               </button>
+              {#if appApi}
+                <button class="btn" type="button" aria-pressed={appReadOnly} onclick={() => (appReadOnly = !appReadOnly)} title="It can read the library, chapters, progress and history, and changes nothing">
+                  {#if appReadOnly}<Icon name="check" size={18} stroke={3} />{/if}Read only
+                </button>
+              {/if}
               <button class="btn ink">{appApi ? 'Make a token' : 'Make a password'}</button>
             </form>
             {#if appsError}<div class="set stack"><Notice error={appsError} /></div>{/if}
