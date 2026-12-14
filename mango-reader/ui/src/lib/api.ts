@@ -86,6 +86,8 @@ export type Release = {
 export type VersionInfo = {
   current: string;
   commit: string;
+  /** The version of the HTTP API this server speaks. */
+  api: number;
   platform: string;
   docker: boolean;
   /** Whether this Mango knows where its releases are listed. */

@@ -87,6 +87,7 @@ test('About shows the changes, folded after the first, and links to the rest', a
   const info: VersionInfo = {
     current: '1.5.2',
     commit: 'abc1234',
+    api: 1,
     platform: 'linux-x86_64',
     docker: true,
     canCheck: true,
@@ -130,6 +131,7 @@ test('on the newest release, its notes stay folded', async ({ page }) => {
   const info: VersionInfo = {
     current: '1.6.0',
     commit: 'abc1234',
+    api: 1,
     platform: 'linux-x86_64',
     docker: true,
     canCheck: true,

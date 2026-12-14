@@ -17,6 +17,11 @@ use std::{
 };
 
 pub const VERSION: &str = env!("MANGO_VERSION");
+/// The version of the HTTP API under `/api`, which `GET /api/version` gives as `api`. Within
+/// one version, routes and fields are only added, never renamed or removed. A change that
+/// breaks a caller takes the next number, and the changelog says so. `docs/openapi.yaml`
+/// describes this one.
+pub const API: u32 = 1;
 /// The commit the binary was built from. Empty when the build did not say.
 pub const COMMIT: &str = env!("MANGO_COMMIT");
 /// `owner/name` of the repository the build came from. Empty in a build made by hand.
@@ -125,6 +130,8 @@ struct Check {
 pub struct View {
     current: &'static str,
     commit: &'static str,
+    /// The version of the HTTP API this Mango speaks; see `API`.
+    api: u32,
     platform: String,
     /// Running from the Docker image: an update is a new image, not a download.
     docker: bool,
@@ -244,6 +251,7 @@ impl Releases {
         View {
             current: VERSION,
             commit: COMMIT,
+            api: API,
             platform: platform(),
             docker: self.docker,
             can_check: self.repo.is_some(),
@@ -317,6 +325,15 @@ impl Releases {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The OpenAPI file is of the API version this Mango speaks: one is not changed without the other.
+    #[test]
+    fn the_openapi_file_is_of_this_api_version() {
+        let file = include_str!("../../docs/openapi.yaml");
+        let info = file.split_once("\ninfo:\n").expect("openapi.yaml has info").1;
+        let stated = info.lines().find_map(|line| line.strip_prefix("  version: ")).expect("info has a version");
+        assert_eq!(stated.trim_matches('"'), API.to_string(), "docs/openapi.yaml's info.version is not version::API");
+    }
 
     #[test]
     fn versions_order_like_semver() {

@@ -6,6 +6,8 @@ Every screen of Mango talks to the server through `/api`, and scripts can use th
 
 **Shape.** Bodies are JSON unless a route says otherwise. Changes are `POST`, `PUT` or `DELETE`. A failure answers `{"error": {"code", "message"}}` with an HTTP status that fits. Ids are numbers, except source ids, which are 64-bit and travel as strings. Times are seconds since 1970 unless a field says otherwise. Field names are camelCase.
 
+**Versions.** `GET /api/version` says, in `api`, which version of this API the server speaks; this is version 1. Within a version, routes and fields are only added, never renamed or removed. A change that breaks a caller takes the next number, and the changelog says so.
+
 **Admins.** Accounts, invitations and the solver need an admin. Who may set the proxy depends on `MANGO_PROXY_SETTING`. Bringing in an extension that no account has yet needs an admin unless `MANGO_ANYONE_INSTALLS` is on. Feature doc 09 has the details.
 
 A test in `api.rs` checks that every route the server answers is listed here.
@@ -46,7 +48,7 @@ For tools, [`openapi.yaml`](openapi.yaml) describes the same routes in OpenAPI 3
 |---|---|
 | `GET /api/health` | Answers when the server is up |
 | `GET /api/metrics` | The account's and the server's numbers in the Prometheus text format, for a monitoring tool; an API token works |
-| `GET /api/version` | This Mango's version, and the newest release when one was found |
+| `GET /api/version` | This Mango's version, the API version it speaks (`api`), and the newest release when one was found |
 | `POST /api/version/check` | Asks the release list now |
 | `GET /api/settings` | The account's settings, as one object |
 | `PUT /api/settings` | Sets the keys given; `null` removes one; keys not named stay |
